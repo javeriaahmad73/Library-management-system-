@@ -1,0 +1,6 @@
+{
+  "name": "Rosewood Library",
+  "description": "A premium Library Management System with Flask-SQLAlchemy & PostgreSQL architecture, complete book & member management, borrowing, returns, reservations, fines in PKR, and live Chart.js analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

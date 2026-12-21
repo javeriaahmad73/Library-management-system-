@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Explicit administrator privilege document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated per authenticated UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["Member"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "LibrarySettings": {
+      "title": "LibrarySettings",
+      "description": "Global operational settings for Rosewood Library.",
+      "type": "object",
+      "properties": {
+        "libraryName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "defaultLoanDays": { "type": "integer" },
+        "dailyFineRatePkr": { "type": "number" },
+        "reservationHoldDays": { "type": "integer" },
+        "maxRenewals": { "type": "integer" },
+        "currencySymbol": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["libraryName", "defaultLoanDays", "dailyFineRatePkr", "reservationHoldDays", "maxRenewals", "currencySymbol", "updatedAt"]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Library catalog book record stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "bookCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "isbn": { "type": "string", "minLength": 5, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "categoryId": { "type": "integer" },
+        "publisherId": { "type": "integer" },
+        "publicationYear": { "type": "integer" },
+        "language": { "type": "string", "maxLength": 50 },
+        "edition": { "type": "string", "maxLength": 60 },
+        "pageCount": { "type": "integer" },
+        "shelfNumber": { "type": "string", "maxLength": 32 },
+        "sectionLocation": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "isArchived": { "type": "boolean" },
+        "isDemoIsbn": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookCode", "isbn", "title", "categoryId", "publisherId", "publicationYear", "pageCount", "isArchived", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Patron membership record containing PII (restricted to Admin).",
+      "type": "object",
+      "properties": {
+        "memberCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 255 },
+        "membershipType": { "type": "string", "enum": ["Student", "Regular", "Premium", "Faculty"] },
+        "borrowingLimit": { "type": "integer" },
+        "registrationDate": { "type": "string", "maxLength": 20 },
+        "expiryDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Active", "Inactive", "Expired", "Suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberCode", "fullName", "email", "membershipType", "borrowingLimit", "expiryDate", "status", "createdAt", "updatedAt"]
+    },
+    "BorrowRecord": {
+      "title": "BorrowRecord",
+      "description": "Circulation borrowing transaction record.",
+      "type": "object",
+      "properties": {
+        "transactionCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "memberId": { "type": "integer" },
+        "bookId": { "type": "integer" },
+        "bookCopyId": { "type": "integer" },
+        "borrowDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "returnDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Borrowed", "Returned", "Overdue", "Lost"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["transactionCode", "memberId", "bookId", "bookCopyId", "borrowDate", "dueDate", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Book reservation queue entry.",
+      "type": "object",
+      "properties": {
+        "reservationCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "memberId": { "type": "integer" },
+        "bookId": { "type": "integer" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reservationDate": { "type": "string", "maxLength": 20 },
+        "expiryDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Pending", "Available", "Collected", "Cancelled", "Expired"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reservationCode", "memberId", "bookId", "ownerId", "reservationDate", "expiryDate", "status", "createdAt", "updatedAt"]
+    },
+    "Fine": {
+      "title": "Fine",
+      "description": "Overdue fine assessment denominated in PKR.",
+      "type": "object",
+      "properties": {
+        "fineCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "borrowRecordId": { "type": "integer" },
+        "memberId": { "type": "integer" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "overdueDays": { "type": "integer" },
+        "dailyRatePkr": { "type": "number" },
+        "amountPkr": { "type": "number" },
+        "paidAmountPkr": { "type": "number" },
+        "status": { "type": "string", "enum": ["Unpaid", "Partial", "Paid", "Waived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fineCode", "borrowRecordId", "memberId", "ownerId", "overdueDays", "dailyRatePkr", "amountPkr", "paidAmountPkr", "status", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment receipt recorded against a fine in PKR.",
+      "type": "object",
+      "properties": {
+        "receiptNo": { "type": "string", "minLength": 1, "maxLength": 36 },
+        "fineId": { "type": "integer" },
+        "memberId": { "type": "integer" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountPkr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Card", "Bank Transfer", "Online"] },
+        "paidAt": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["receiptNo", "fineId", "memberId", "ownerId", "amountPkr", "paymentMethod", "paidAt", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable audit log entry for Rosewood Library actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "action", "entityType", "description", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Explicit administrator privilege registry."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated per owner UID and admin."
+    },
+    "/library_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/LibrarySettings" },
+      "description": "Global operational settings (default loan period, PKR fine rate)."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Catalog book records readable by verified users when owned or by admin."
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Patron member PII records restricted strictly to administrators."
+    },
+    "/borrows/{borrowId}": {
+      "schema": { "$ref": "#/entities/BorrowRecord" },
+      "description": "Borrowing transaction records."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Book reservation records."
+    },
+    "/fines/{fineId}": {
+      "schema": { "$ref": "#/entities/Fine" },
+      "description": "Overdue fine records in PKR."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment receipts in PKR."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable library activity audit trail."
+    }
+  }
+}

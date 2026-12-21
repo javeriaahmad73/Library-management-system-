@@ -1,0 +1,375 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Hardened Global Helpers
+    // ------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'javeriaahmad1237@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints (called on both create and update)
+    // ------------------------------------------------------------------
+
+    function isValidAdminMarker(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidString(data.email, 3, 160) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isValidString(data.fullName, 1, 120) &&
+        isValidString(data.email, 3, 160) &&
+        isValidOptionalString(data, 'phone', 32) &&
+        data.role == 'Member' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLibrarySettings(data) {
+      return data.keys().hasAll(['libraryName', 'defaultLoanDays', 'dailyFineRatePkr', 'reservationHoldDays', 'maxRenewals', 'currencySymbol', 'updatedAt']) &&
+        data.keys().hasOnly(['libraryName', 'defaultLoanDays', 'dailyFineRatePkr', 'reservationHoldDays', 'maxRenewals', 'currencySymbol', 'updatedAt']) &&
+        isValidString(data.libraryName, 1, 120) &&
+        data.defaultLoanDays is int && data.defaultLoanDays >= 1 && data.defaultLoanDays <= 90 &&
+        data.dailyFineRatePkr is number && data.dailyFineRatePkr >= 0 && data.dailyFineRatePkr <= 1000 &&
+        data.reservationHoldDays is int && data.reservationHoldDays >= 1 && data.reservationHoldDays <= 30 &&
+        data.maxRenewals is int && data.maxRenewals >= 0 && data.maxRenewals <= 10 &&
+        isValidString(data.currencySymbol, 1, 10) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll(['bookCode', 'isbn', 'title', 'categoryId', 'publisherId', 'publicationYear', 'pageCount', 'isArchived', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['bookCode', 'isbn', 'title', 'categoryId', 'publisherId', 'publicationYear', 'language', 'edition', 'pageCount', 'shelfNumber', 'sectionLocation', 'description', 'isArchived', 'isDemoIsbn', 'ownerId', 'createdAt', 'updatedAt']) &&
+        isValidString(data.bookCode, 1, 32) &&
+        isValidString(data.isbn, 5, 24) &&
+        isValidString(data.title, 1, 220) &&
+        data.categoryId is int && data.categoryId >= 1 &&
+        data.publisherId is int && data.publisherId >= 1 &&
+        data.publicationYear is int && data.publicationYear >= 1400 && data.publicationYear <= 2100 &&
+        data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 20000 &&
+        data.isArchived is bool &&
+        isValidOptionalString(data, 'language', 50) &&
+        isValidOptionalString(data, 'edition', 60) &&
+        isValidOptionalString(data, 'shelfNumber', 32) &&
+        isValidOptionalString(data, 'sectionLocation', 80) &&
+        isValidOptionalString(data, 'description', 2000) &&
+        (!('isDemoIsbn' in data) || data.isDemoIsbn is bool) &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll(['memberCode', 'fullName', 'email', 'membershipType', 'borrowingLimit', 'expiryDate', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['memberCode', 'fullName', 'email', 'phone', 'address', 'membershipType', 'borrowingLimit', 'registrationDate', 'expiryDate', 'status', 'createdAt', 'updatedAt']) &&
+        isValidString(data.memberCode, 1, 32) &&
+        isValidString(data.fullName, 1, 120) &&
+        isValidString(data.email, 3, 160) &&
+        isValidOptionalString(data, 'phone', 32) &&
+        isValidOptionalString(data, 'address', 255) &&
+        isValidOptionalString(data, 'registrationDate', 20) &&
+        data.membershipType in ['Student', 'Regular', 'Premium', 'Faculty'] &&
+        data.borrowingLimit is int && data.borrowingLimit >= 1 && data.borrowingLimit <= 50 &&
+        isValidString(data.expiryDate, 8, 20) &&
+        data.status in ['Active', 'Inactive', 'Expired', 'Suspended'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBorrowRecord(data) {
+      return data.keys().hasAll(['transactionCode', 'memberId', 'bookId', 'bookCopyId', 'borrowDate', 'dueDate', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['transactionCode', 'memberId', 'bookId', 'bookCopyId', 'borrowDate', 'dueDate', 'returnDate', 'status', 'ownerId', 'createdAt', 'updatedAt']) &&
+        isValidString(data.transactionCode, 1, 32) &&
+        data.memberId is int && data.memberId >= 1 &&
+        data.bookId is int && data.bookId >= 1 &&
+        data.bookCopyId is int && data.bookCopyId >= 1 &&
+        isValidString(data.borrowDate, 8, 20) &&
+        isValidString(data.dueDate, 8, 20) &&
+        isValidOptionalString(data, 'returnDate', 20) &&
+        data.status in ['Borrowed', 'Returned', 'Overdue', 'Lost'] &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReservation(data) {
+      return data.keys().hasAll(['reservationCode', 'memberId', 'bookId', 'ownerId', 'reservationDate', 'expiryDate', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['reservationCode', 'memberId', 'bookId', 'ownerId', 'reservationDate', 'expiryDate', 'status', 'createdAt', 'updatedAt']) &&
+        isValidString(data.reservationCode, 1, 32) &&
+        data.memberId is int && data.memberId >= 1 &&
+        data.bookId is int && data.bookId >= 1 &&
+        isValidId(data.ownerId) &&
+        isValidString(data.reservationDate, 8, 20) &&
+        isValidString(data.expiryDate, 8, 20) &&
+        data.status in ['Pending', 'Available', 'Collected', 'Cancelled', 'Expired'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFine(data) {
+      return data.keys().hasAll(['fineCode', 'borrowRecordId', 'memberId', 'ownerId', 'overdueDays', 'dailyRatePkr', 'amountPkr', 'paidAmountPkr', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['fineCode', 'borrowRecordId', 'memberId', 'ownerId', 'overdueDays', 'dailyRatePkr', 'amountPkr', 'paidAmountPkr', 'status', 'createdAt', 'updatedAt']) &&
+        isValidString(data.fineCode, 1, 32) &&
+        data.borrowRecordId is int && data.borrowRecordId >= 1 &&
+        data.memberId is int && data.memberId >= 1 &&
+        isValidId(data.ownerId) &&
+        data.overdueDays is int && data.overdueDays >= 0 &&
+        data.dailyRatePkr is number && data.dailyRatePkr >= 0 &&
+        data.amountPkr is number && data.amountPkr >= 0 &&
+        data.paidAmountPkr is number && data.paidAmountPkr >= 0 && data.paidAmountPkr <= data.amountPkr &&
+        data.status in ['Unpaid', 'Partial', 'Paid', 'Waived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['receiptNo', 'fineId', 'memberId', 'ownerId', 'amountPkr', 'paymentMethod', 'paidAt', 'createdAt']) &&
+        data.keys().hasOnly(['receiptNo', 'fineId', 'memberId', 'ownerId', 'amountPkr', 'paymentMethod', 'paidAt', 'createdAt']) &&
+        isValidString(data.receiptNo, 1, 36) &&
+        data.fineId is int && data.fineId >= 1 &&
+        data.memberId is int && data.memberId >= 1 &&
+        isValidId(data.ownerId) &&
+        data.amountPkr is number && data.amountPkr > 0 &&
+        data.paymentMethod in ['Cash', 'Card', 'Bank Transfer', 'Online'] &&
+        isValidString(data.paidAt, 8, 20) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorName', 'action', 'entityType', 'description', 'createdAt']) &&
+        data.keys().hasOnly(['actorUid', 'actorName', 'action', 'entityType', 'entityId', 'description', 'createdAt']) &&
+        isValidId(data.actorUid) &&
+        isValidString(data.actorName, 1, 120) &&
+        isValidString(data.action, 1, 80) &&
+        isValidString(data.entityType, 1, 60) &&
+        isValidOptionalString(data, 'entityId', 60) &&
+        isValidString(data.description, 1, 500) &&
+        data.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isValidAdminMarker(incoming()) && isAdmin() && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) &&
+        isOwner(uid) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) &&
+        isValidUserProfile(incoming()) &&
+        (isOwner(uid) || isAdmin()) &&
+        incoming().uid == existing().uid &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'updatedAt']);
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /library_settings/{settingId} {
+      allow get: if isValidId(settingId) && isVerified();
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId) && isAdmin() && isValidLibrarySettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) &&
+        isValidLibrarySettings(incoming()) &&
+        isAdmin() &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['libraryName', 'defaultLoanDays', 'dailyFineRatePkr', 'reservationHoldDays', 'maxRenewals', 'currencySymbol', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /books/{bookId} {
+      allow get: if isValidId(bookId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(bookId) &&
+        isAdmin() &&
+        isValidBook(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(bookId) &&
+        isValidBook(incoming()) &&
+        isAdmin() &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'isbn', 'isDemoIsbn', 'categoryId', 'publisherId', 'publicationYear', 'language', 'edition', 'pageCount', 'shelfNumber', 'sectionLocation', 'description', 'isArchived', 'updatedAt']);
+      allow delete: if isValidId(bookId) && isAdmin();
+    }
+
+    match /members/{memberId} {
+      allow get: if isValidId(memberId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(memberId) &&
+        isAdmin() &&
+        isValidMember(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(memberId) &&
+        isValidMember(incoming()) &&
+        isAdmin() &&
+        incoming().memberCode == existing().memberCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'phone', 'address', 'membershipType', 'borrowingLimit', 'expiryDate', 'status', 'updatedAt']);
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    match /borrows/{borrowId} {
+      allow get: if isValidId(borrowId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(borrowId) &&
+        isAdmin() &&
+        isValidBorrowRecord(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(borrowId) &&
+        isValidBorrowRecord(incoming()) &&
+        isAdmin() &&
+        incoming().transactionCode == existing().transactionCode &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().status != 'Returned' || isAdmin()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['returnDate', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /reservations/{reservationId} {
+      allow get: if isValidId(reservationId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(reservationId) &&
+        isVerified() &&
+        isValidReservation(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'Pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(reservationId) &&
+        isValidReservation(incoming()) &&
+        incoming().reservationCode == existing().reservationCode &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(existing().ownerId) &&
+            existing().status in ['Pending', 'Available'] &&
+            incoming().status == 'Cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(reservationId) && isAdmin();
+    }
+
+    match /fines/{fineId} {
+      allow get: if isValidId(fineId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(fineId) &&
+        isAdmin() &&
+        isValidFine(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(fineId) &&
+        isValidFine(incoming()) &&
+        isAdmin() &&
+        incoming().fineCode == existing().fineCode &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['overdueDays', 'amountPkr', 'paidAmountPkr', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(paymentId) &&
+        isAdmin() &&
+        isValidPayment(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /activity_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) &&
+        isVerified() &&
+        isValidActivityLog(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blush: #F4C6D7;
+  --color-blush-soft: #FCEAF1;
+  --color-dusty-rose: #D98EAA;
+  --color-rose-gold: #B76E79;
+  --color-rose-deep: #8F4D57;
+  --color-rose-canvas: #FFF9FB;
+  --color-rose-border: #F0DCE5;
+  --color-charcoal: #34313A;
+  --color-muted-grey: #6F6976;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #FFF9FB;
+    color: #34313A;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #B76E79;
+    outline-offset: 2px;
+  }
+}
+
+.rose-gradient-btn {
+  background: linear-gradient(135deg, #D98EAA 0%, #B76E79 100%);
+  color: #FFFFFF;
+}
+
+.rose-gradient-btn:hover {
+  background: linear-gradient(135deg, #CE7E9C 0%, #A35C67 100%);
+}
+
+.rose-subtle-gradient {
+  background: linear-gradient(135deg, #FFF5F9 0%, #FCEAF1 100%);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FFF9FB;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E8C7D5;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D98EAA;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
