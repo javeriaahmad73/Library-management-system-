@@ -40,14 +40,14 @@ export const PresentationDeckView: React.FC = () => {
     {
       id: 1,
       kicker: 'Final Project Presentation',
-      title: 'Rosewood Library Management System',
+      title: 'Libra Management System',
       speakerNotes:
-        'Good morning everyone. Today I am presenting Rosewood Library, a full-stack Library Management System built to manage large book collections, individual physical copies, members, borrowing and returns, reservations, PKR fine tracking, and live analytics.',
+        'Good morning everyone. Today I am presenting Libra Management System, a full-stack Library Management System built to manage large book collections, individual physical copies, members, borrowing and returns, reservations, PKR fine tracking, and live analytics.',
       render: () => (
         <div className="relative h-full min-h-[420px] rounded-2xl overflow-hidden flex flex-col justify-between p-8 sm:p-12 text-white">
           <img
             src={IMAGE_ASSETS.heroLibrary}
-            alt="Rosewood Library sunlit reading hall"
+            alt="Libra Management System sunlit reading hall"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover"
           />
@@ -56,11 +56,11 @@ export const PresentationDeckView: React.FC = () => {
             <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
               <BookOpen className="w-5 h-5 text-[#F4C6D7]" />
             </div>
-            <span className="font-display text-xl font-semibold tracking-tight">Rosewood Library</span>
+            <span className="font-display text-xl font-semibold tracking-tight">Libra Management System</span>
           </div>
           <div className="relative z-10 max-w-2xl space-y-4">
             <h2 className="font-display text-3xl sm:text-5xl font-semibold leading-tight text-white">
-              Rosewood Library Management System
+              Libra Management System
             </h2>
             <p className="text-sm sm:text-base text-white/85 leading-relaxed">
               Full-stack catalog curation, physical copy tracking, member services, circulation workflows, fine ledgers in PKR, and interactive analytics.
@@ -81,7 +81,7 @@ export const PresentationDeckView: React.FC = () => {
       kicker: 'Project Overview',
       title: 'Problem Statement & Core Goals',
       speakerNotes:
-        'Manual spreadsheets and disconnected tools cause duplicate ISBN entries, lost copies, missed overdue fines, and zero visibility into borrowing trends. Rosewood Library solves this with one unified, role-protected, data-validated platform.',
+        'Manual spreadsheets and disconnected tools cause duplicate ISBN entries, lost copies, missed overdue fines, and zero visibility into borrowing trends. Libra Management System solves this with one unified, role-protected, data-validated platform.',
       render: () => (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full items-stretch">
           <div className="bg-[#FFF5F9] rounded-2xl border border-[#F0DCE5] p-6 space-y-4">
@@ -190,7 +190,7 @@ export const PresentationDeckView: React.FC = () => {
       kicker: 'UI / UX Design Identity',
       title: 'Refined Blush-Pink Visual System',
       speakerNotes:
-        'We intentionally designed Rosewood Library to feel like a serene, high-end commercial library platform rather than a generic student template. It uses Playfair Display for editorial headings, Plus Jakarta Sans for clean UI scannability, and JetBrains Mono with tabular numerals for ISBNs, copy barcodes, and PKR amounts.',
+        'We intentionally designed Libra Management System to feel like a serene, high-end commercial library platform rather than a generic student template. It uses Playfair Display for editorial headings, Plus Jakarta Sans for clean UI scannability, and JetBrains Mono with tabular numerals for ISBNs, copy barcodes, and PKR amounts.',
       render: () => (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <div className="lg:col-span-7 bg-white rounded-2xl border border-[#F0DCE5] p-6 space-y-5">
@@ -487,7 +487,7 @@ export const PresentationDeckView: React.FC = () => {
       kicker: 'Conclusion',
       title: 'Thank You & Questions',
       speakerNotes:
-        'To summarize, Rosewood Library combines an elevated pink editorial interface with rigorous relational database engineering, live analytics, role-based authentication, and thorough validation. I am happy to answer any questions about the frontend, backend, or database design.',
+        'To summarize, Libra Management System combines an elevated pink editorial interface with rigorous relational database engineering, live analytics, role-based authentication, and thorough validation. I am happy to answer any questions about the frontend, backend, or database design.',
       render: () => (
         <div className="h-full min-h-[380px] rounded-2xl rose-subtle-gradient border border-[#F0DCE5] flex flex-col items-center justify-center text-center p-10 space-y-5">
           <div className="w-14 h-14 rounded-2xl rose-gradient-btn flex items-center justify-center shadow-sm">
@@ -495,7 +495,7 @@ export const PresentationDeckView: React.FC = () => {
           </div>
           <h2 className="font-display text-4xl sm:text-5xl font-semibold text-[#34313A]">Thank You</h2>
           <p className="text-sm sm:text-base text-[#524D59] max-w-xl leading-relaxed">
-            <strong>Rosewood Library Management System</strong> — Built with React, Chart.js, Python Flask, SQLAlchemy, PostgreSQL, and Cloud Firestore.
+            <strong>Libra Management System</strong> — Built with React, Chart.js, Python Flask, SQLAlchemy, PostgreSQL, and Cloud Firestore.
           </p>
           <div className="pt-4 border-t border-[#E6D1DB] text-xs text-[#6F6976] flex flex-wrap justify-center gap-x-4 gap-y-1">
             <span>Future Roadmap: Email overdue reminders</span>
@@ -574,7 +574,7 @@ export const PresentationDeckView: React.FC = () => {
         )}
         <div className="flex-1 flex flex-col justify-center">{current.render()}</div>
         <div className="mt-6 pt-4 border-t border-[#F5E8EE] flex items-center justify-between text-xs text-[#85808A] print:hidden">
-          <span className="font-display text-[#8F4D57]">Rosewood Library</span>
+          <span className="font-display text-[#8F4D57]">Libra Management System</span>
           <div className="flex items-center gap-2">
             <button
               type="button"

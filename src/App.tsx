@@ -33,7 +33,7 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
         <div className="min-h-screen bg-[#FFF9FB] flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white rounded-2xl border border-[#F0DCE5] p-6 text-center space-y-3">
             <h1 className="font-display text-2xl font-semibold text-[#34313A]">Something went wrong</h1>
-            <p className="text-sm text-[#6F6976]">Please reload Rosewood Library to continue safely.</p>
+            <p className="text-sm text-[#6F6976]">Please reload Libra Management System to continue safely.</p>
             <button
               type="button"
               onClick={() => window.location.reload()}

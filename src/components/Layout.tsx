@@ -193,17 +193,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         }`}
       >
         {/* Brand */}
-        <div className="h-16 px-5 border-b border-[#F0DCE5] flex items-center justify-between shrink-0">
+        <div className="h-16 px-4 border-b border-[#F0DCE5] flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={() => navigate(isMember ? 'books' : 'dashboard')}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
+            className="flex items-center gap-2 text-left cursor-pointer min-w-0"
           >
-            <div className="w-8 h-8 rounded-lg rose-gradient-btn flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-lg rose-gradient-btn flex items-center justify-center shadow-sm shrink-0">
               <BookOpen className="w-4 h-4 text-white" />
             </div>
-            <span className="font-display text-lg font-semibold tracking-tight text-[#34313A] whitespace-nowrap">
-              Rosewood Library
+            <span className="font-display text-[14px] font-semibold tracking-tight text-[#34313A] whitespace-nowrap truncate">
+              Libra Management System
             </span>
           </button>
           <button
@@ -291,7 +291,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <Menu className="w-5 h-5" />
             </button>
             <div className="hidden sm:flex items-center gap-2 text-sm min-w-0">
-              <span className="text-[#85808A] whitespace-nowrap">Rosewood Library</span>
+              <span className="text-[#85808A] whitespace-nowrap">Libra Management System</span>
               <span className="text-[#D98EAA]" aria-hidden="true">/</span>
               <span className="font-semibold text-[#34313A] truncate whitespace-nowrap">{PAGE_LABELS[activePage]}</span>
             </div>

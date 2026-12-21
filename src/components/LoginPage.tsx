@@ -43,7 +43,7 @@ export const LoginPage: React.FC = () => {
         <div className="relative lg:col-span-6 min-h-[300px] lg:min-h-[640px] flex flex-col justify-between p-8 md:p-10 text-white overflow-hidden">
           <img
             src={IMAGE_ASSETS.heroLibrary}
-            alt="Sunlit interior of Rosewood Library with blush velvet armchairs and walnut bookshelves"
+            alt="Sunlit interior of Libra Management System with blush velvet armchairs and walnut bookshelves"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover"
           />
@@ -54,7 +54,7 @@ export const LoginPage: React.FC = () => {
               <BookOpen className="w-5 h-5 text-[#F4C6D7]" />
             </div>
             <span className="font-display text-2xl font-semibold tracking-tight whitespace-nowrap">
-              Rosewood Library
+              Libra Management System
             </span>
           </div>
 
@@ -106,7 +106,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <h2 className="font-display text-2xl md:text-3xl font-semibold text-[#34313A] mb-1.5">
-              {mode === 'login' ? 'Welcome back' : 'Join Rosewood Library'}
+              {mode === 'login' ? 'Welcome back' : 'Join Libra Management System'}
             </h2>
             <p className="text-sm text-[#6F6976] mb-6">
               {mode === 'login'
@@ -253,7 +253,7 @@ export const LoginPage: React.FC = () => {
                 type="submit"
                 className="w-full rose-gradient-btn py-3 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-[0.99] cursor-pointer mt-2"
               >
-                <span>{mode === 'login' ? 'Sign In to Rosewood Library' : 'Create Member Account'}</span>
+                <span>{mode === 'login' ? 'Sign In to Libra Management System' : 'Create Member Account'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>

@@ -260,7 +260,7 @@ export const DashboardView: React.FC = () => {
       <section className="relative rounded-3xl overflow-hidden border border-[#F0DCE5] min-h-[190px] flex flex-col justify-end p-6 sm:p-8 text-white">
         <img
           src={IMAGE_ASSETS.heroLibrary}
-          alt="Rosewood Library grand reading room"
+          alt="Libra Management System grand reading room"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -271,7 +271,7 @@ export const DashboardView: React.FC = () => {
               Welcome back, {currentUser?.fullName?.split(' ')[0]}
             </h1>
             <p className="text-sm text-white/85 mt-1.5 leading-relaxed">
-              Live collection overview for Rosewood Library. All statistics and charts reflect your current catalog, physical copies, loans, and PKR fine ledger.
+              Live collection overview for Libra Management System. All statistics and charts reflect your current catalog, physical copies, loans, and PKR fine ledger.
             </p>
           </div>
           {!isMember && (

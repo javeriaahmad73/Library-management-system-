@@ -236,7 +236,7 @@ export function buildSeedDatabase(): LibraryDatabase {
                 ? 'Israeli'
                 : 'International',
         birthYear: null,
-        biography: `${b.author} is an internationally acclaimed author featured prominently in the Rosewood Library curated catalog.`,
+        biography: `${b.author} is an internationally acclaimed author featured prominently in the Libra Management System curated catalog.`,
       };
       authorMap.set(b.author, a);
       authors.push(a);
@@ -575,7 +575,7 @@ export function buildSeedDatabase(): LibraryDatabase {
     payments,
     activityLogs,
     settings: {
-      libraryName: 'Rosewood Library',
+      libraryName: 'Libra Management System',
       defaultLoanDays: 14,
       dailyFineRatePkr: 20,
       reservationHoldDays: 3,

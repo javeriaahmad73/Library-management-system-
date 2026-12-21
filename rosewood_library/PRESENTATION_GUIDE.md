@@ -1,7 +1,7 @@
-# Rosewood Library Management System — Submission & Presentation Guide
+# Libra Management System — Submission & Presentation Guide
 
 ## 1. Executive Summary
-**Rosewood Library** is a full-stack Library Management System built for modern, large-scale library operations. It unites a refined blush-pink user interface, live Chart.js analytics, secure role-based authentication, transactional circulation logic, and a normalized relational PostgreSQL schema (`rosewood_library/`) alongside live Cloud Firestore persistence in the web preview.
+**Libra Management System** is a full-stack Library Management System built for modern, large-scale library operations. It unites a refined blush-pink user interface, live Chart.js analytics, secure role-based authentication, transactional circulation logic, and a normalized relational PostgreSQL schema (`rosewood_library/`) alongside live Cloud Firestore persistence in the web preview.
 
 ---
 

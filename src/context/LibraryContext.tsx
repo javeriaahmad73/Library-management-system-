@@ -374,11 +374,11 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
         members: [newMember, ...prev.members],
         users: [...prev.users, newUser],
         activityLogs: appendLog(prev, 'Member Registered', 'Member', `${fullName.trim()} registered as a Regular member.`, newMember.memberCode, newUser),
-        notifications: appendNotif(prev, 'New Member Registered', `${fullName.trim()} joined Rosewood Library.`, 'member'),
+        notifications: appendNotif(prev, 'New Member Registered', `${fullName.trim()} joined Libra Management System.`, 'member'),
       }));
       setCurrentUser(newUser);
       setActivePage('books');
-      notify('success', `Welcome to Rosewood Library, ${fullName.trim()}!`);
+      notify('success', `Welcome to Libra Management System, ${fullName.trim()}!`);
       return { ok: true };
     },
     [appendLog, appendNotif, db.members, db.users, notify],
@@ -1105,7 +1105,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const fresh = buildSeedDatabase();
     setDb(fresh);
     localStorage.removeItem(STORAGE_KEY);
-    notify('info', 'Reset Rosewood Library to initial curated sample data.');
+    notify('info', 'Reset Libra Management System to initial curated sample data.');
   }, [notify]);
 
   const exportCsv = useCallback((filename: string, headers: string[], rows: Array<Array<string | number>>) => {
